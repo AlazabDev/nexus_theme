@@ -1306,25 +1306,36 @@ def _home_cache():
 
 
 def _workspace_pages() -> list:
-	"""The workspaces this user may open, from the function the Desk
-	sidebar itself is built from.
-
-	Frappe 16 renamed it (get_workspaces); Frappe 15 has
-	get_workspace_sidebar_items. Either applies the same checks the
-	sidebar does — roles on the workspace, blocked modules, domains — so
-	the home page can never show a workspace the sidebar would not.
-	"""
+	"""Return visible workspaces the current user is allowed to open."""
 	from frappe.desk import desktop
 
 	if hasattr(desktop, "get_workspaces"):
-		# Frappe 16 memoizes this per request without a user key. Use its
-		# underlying permission-aware function when available, so callers
-		# changing session identity cannot reuse another user's result.
 		get_workspaces = desktop.get_workspaces
 		found = getattr(get_workspaces, "__wrapped__", get_workspaces)()
 	else:
 		found = desktop.get_workspace_sidebar_items()
-	return (found or {}).get("pages") or []
+
+	user = frappe.session.user
+	is_workspace_manager = "Workspace Manager" in frappe.get_roles(user)
+	pages = []
+
+	for page in (found or {}).get("pages") or []:
+		# The home tiles should never include hidden workspaces,
+		# including for Workspace Managers.
+		if page.get("is_hidden"):
+			continue
+
+		# Frappe's sidebar normally performs this permission check.
+		# Repeat it here so cached or unfiltered sidebar data cannot
+		# expose role-restricted workspaces on the home page.
+		if not is_workspace_manager:
+			workspace = desktop.Workspace(page, minimal=True)
+			if not workspace.is_permitted():
+				continue
+
+		pages.append(page)
+
+	return pages
 
 
 def _open_todo_counts(user: str) -> dict:
