@@ -20,12 +20,16 @@ THEME_USER_ROLE = "Theme User"
 def ensure_theme_user_role() -> None:
 	"""Create the "Theme User" role if it does not already exist."""
 	if frappe.db.exists("Role", THEME_USER_ROLE):
+		role = frappe.get_doc("Role", THEME_USER_ROLE)
+		if role.desk_access:
+			role.desk_access = 0
+			role.save(ignore_permissions=True)
 		return
 	frappe.get_doc(
 		{
 			"doctype": "Role",
 			"role_name": THEME_USER_ROLE,
-			"desk_access": 1,
+			"desk_access": 0,
 		}
 	).insert(ignore_permissions=True)
 
@@ -185,6 +189,11 @@ def assign_theme_role(doc, method=None) -> None:
 	in-memory, so the common case costs no query.
 	"""
 	if doc.user_type != "System User":
+		# A demoted user must not retain app-specific permissions.
+		if any(row.role == THEME_USER_ROLE for row in doc.get("roles", [])):
+			frappe.db.delete("Has Role", {"parent": doc.name, "parenttype": "User", "role": THEME_USER_ROLE})
+			doc.set("roles", [row for row in doc.roles if row.role != THEME_USER_ROLE])
+			frappe.clear_cache(user=doc.name)
 		return
 	before = doc.get_doc_before_save()
 	if before and before.user_type == "System User":

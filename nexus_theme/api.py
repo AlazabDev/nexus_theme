@@ -1272,6 +1272,7 @@ def _apply_home_boot(bootinfo) -> None:
 	home["frappe_home"] = bootinfo.get("home_page")
 	home["active"] = 0
 
+	page = None
 	if home["enabled"] and _home_takes_over(bootinfo):
 		from frappe.desk.desk_page import get as get_desk_page
 
@@ -1316,7 +1317,11 @@ def _workspace_pages() -> list:
 	from frappe.desk import desktop
 
 	if hasattr(desktop, "get_workspaces"):
-		found = desktop.get_workspaces()
+		# Frappe 16 memoizes this per request without a user key. Use its
+		# underlying permission-aware function when available, so callers
+		# changing session identity cannot reuse another user's result.
+		get_workspaces = desktop.get_workspaces
+		found = getattr(get_workspaces, "__wrapped__", get_workspaces)()
 	else:
 		found = desktop.get_workspace_sidebar_items()
 	return (found or {}).get("pages") or []
@@ -1414,6 +1419,10 @@ def get_home_data():
 			pass
 
 	out = dict(data)
+	# Never use cached workspace visibility as an authorization decision.
+	# Re-evaluate the native workspace list even on a badge-cache hit.
+	allowed = {p.get("name") for p in _workspace_pages() if not p.get("is_hidden")}
+	out["tiles"] = [tile for tile in data.get("tiles", []) if tile.get("name") in allowed]
 	# Settings are read fresh, not cached with the tiles, so an admin who
 	# changes the layout sees it on the next visit.
 	out["settings"] = _home_settings()

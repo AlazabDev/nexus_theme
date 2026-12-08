@@ -87,7 +87,7 @@ class TestPermissionInspector(FrappeTestCase):
 				],
 			}
 		).insert(ignore_permissions=True)
-		for email, roles in ((USER, ROLES), (PLAIN_USER, ("Theme User",))):
+		for email, roles in ((USER, ROLES), (PLAIN_USER, (ROLE_A, "Theme User"))):
 			if frappe.db.exists("User", email):
 				frappe.delete_doc("User", email, force=True, ignore_permissions=True)
 			frappe.get_doc(

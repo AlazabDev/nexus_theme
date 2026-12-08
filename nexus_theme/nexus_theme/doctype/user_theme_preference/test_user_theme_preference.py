@@ -16,8 +16,10 @@ def _bundled(is_dark: int) -> str | None:
 
 
 def _theme_user(email: str):
-	"""A Desk user holding only Theme User: the role every self-service
+	"""A Desk user holding Theme User and an independent Desk role: every self-service
 	write in this app is granted through, and nothing more."""
+	if not frappe.db.exists("Role", "NXT Preference Test Desk"):
+		frappe.get_doc({"doctype": "Role", "role_name": "NXT Preference Test Desk", "desk_access": 1}).insert(ignore_permissions=True)
 	if frappe.db.exists("User", email):
 		frappe.delete_doc("User", email, force=True, ignore_permissions=True)
 	return frappe.get_doc(
@@ -26,7 +28,7 @@ def _theme_user(email: str):
 			"email": email,
 			"first_name": "Pref Test",
 			"send_welcome_email": 0,
-			"roles": [{"role": "Theme User"}],
+			"roles": [{"role": "Theme User"}, {"role": "NXT Preference Test Desk"}],
 		}
 	).insert(ignore_permissions=True)
 

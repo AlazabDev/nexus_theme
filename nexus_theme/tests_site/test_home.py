@@ -94,6 +94,9 @@ class TestHomeData(FrappeTestCase):
 
 	def _tiles_for(self, user):
 		frappe.set_user(user)
+		# Model a separate HTTP request when switching session identity.
+		if hasattr(frappe.local, "request_cache"):
+			frappe.local.request_cache.clear()
 		try:
 			api.clear_home_cache(user)
 			return {t["name"]: t for t in api.get_home_data()["tiles"]}
@@ -116,10 +119,12 @@ class TestHomeData(FrappeTestCase):
 
 	def test_hidden_workspaces_are_left_out(self):
 		frappe.db.set_value("Workspace", WORKSPACE, "is_hidden", 1)
+		frappe.clear_document_cache("Workspace", WORKSPACE)
 		try:
 			self.assertNotIn(WORKSPACE, self._tiles_for(USER_GATED))
 		finally:
 			frappe.db.set_value("Workspace", WORKSPACE, "is_hidden", 0)
+			frappe.clear_document_cache("Workspace", WORKSPACE)
 
 	def test_badge_counts_open_todos_in_the_workspace_module(self):
 		self.assertEqual(self._tiles_for(USER_GATED)[WORKSPACE]["count"], 0)
