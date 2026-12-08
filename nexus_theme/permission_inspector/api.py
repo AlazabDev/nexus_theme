@@ -867,7 +867,7 @@ def _clear_permission_caches(doctypes: list[str]) -> None:
 	frappe.local.role_permissions = {}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def save_changes(changes, target_type: str | None = None, target: str | None = None, include_child: int = 0):
 	"""Apply a batch of {doctype, role, ptype, value} edits as one transaction.
 
@@ -922,7 +922,7 @@ def save_changes(changes, target_type: str | None = None, target: str | None = N
 	return out
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def refresh_cache(target_type: str | None = None, target: str | None = None):
 	"""Drop cached roles/permissions so the next read reflects the database."""
 	_assert_manager()

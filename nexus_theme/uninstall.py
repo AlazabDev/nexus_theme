@@ -11,18 +11,7 @@ them.
 
 import frappe
 
-from nexus_theme.install import THEME_USER_ROLE, navbar_items
-
-
-def _remove_theme_user_role() -> None:
-	"""Drop the role from every user, then delete the role itself."""
-	if not frappe.db.exists("Role", THEME_USER_ROLE):
-		return
-	try:
-		frappe.db.delete("Has Role", {"role": THEME_USER_ROLE})
-		frappe.delete_doc("Role", THEME_USER_ROLE, ignore_permissions=True, force=True)
-	except Exception:
-		frappe.log_error(title="nexus_theme: could not remove Theme User role")
+from nexus_theme.install import navbar_items
 
 
 def _remove_navbar_items() -> None:
@@ -35,10 +24,10 @@ def _remove_navbar_items() -> None:
 	if not frappe.db.exists("DocType", "Navbar Settings"):
 		return
 	try:
-		labels = {item["item_label"] for item in navbar_items()}
+		actions = {(item["item_label"], item["action"]) for item in navbar_items()}
 		settings = frappe.get_single("Navbar Settings")
 		rows = settings.settings_dropdown or []
-		keep = [row for row in rows if row.item_label not in labels]
+		keep = [row for row in rows if (row.item_label, row.action) not in actions]
 		if len(keep) != len(rows):
 			settings.set("settings_dropdown", keep)
 			settings.flags.ignore_permissions = True
@@ -59,7 +48,8 @@ def _remove_desktop_icon() -> None:
 
 
 def before_uninstall() -> None:
-	_remove_theme_user_role()
+	# Keep shared or pre-existing roles and their assignments intact.
+	# Role retirement is a separate, explicitly reviewed administrative operation.
 	_remove_navbar_items()
 	_remove_desktop_icon()
 	frappe.clear_cache()

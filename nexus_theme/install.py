@@ -48,10 +48,8 @@ def _grant_theme_user(user_doc) -> None:
 def provision_theme_user_role() -> None:
 	"""Ensure the role exists and every System user holds it.
 
-	Idempotent, and cheap enough to run on every migrate: two queries to
-	find who is missing it, then one insert per missing user. The previous
-	version queried once per user and only ran on install, so a site whose
-	users were created before the app never caught up.
+	Idempotent initial provisioning: two queries to
+	find who is missing it, then one insert per missing user. Only invoked on install; migration must preserve administrative revocations.
 	"""
 	ensure_theme_user_role()
 	system_users = set(frappe.get_all("User", filters={"user_type": "System User"}, pluck="name"))
@@ -123,24 +121,31 @@ def ensure_desktop_icon() -> None:
 			return
 		entry = screen[0]
 		label = entry.get("title") or "ALAZAB Identity"
-		# Drop our app tile if it still carries an older title.
-		for old in frappe.get_all(
-			"Desktop Icon",
-			filters={"app": "nexus_theme", "icon_type": "App", "link_type": "External", "label": ["!=", label]},
-			pluck="name",
-		):
-			frappe.delete_doc("Desktop Icon", old, ignore_permissions=True, force=True)
+		filters = {"app": "nexus_theme", "icon_type": "App", "link_type": "External"}
 		if frappe.db.exists("Desktop Icon", label):
-			return
+			icon = frappe.get_doc("Desktop Icon", label)
+			if icon.app != "nexus_theme" or icon.icon_type != "App" or icon.link_type != "External":
+				frappe.throw(f"Desktop Icon label collision: {label}")
+			if icon.link != entry.get("route") or icon.logo_url != entry.get("logo"):
+				icon.link = entry.get("route")
+				icon.logo_url = entry.get("logo")
+				icon.save(ignore_permissions=True)
+		else:
+			icon = frappe.new_doc("Desktop Icon")
+			icon.label = label
+			icon.link_type = "External"
+			icon.icon_type = "App"
+			icon.app = "nexus_theme"
+			icon.link = entry.get("route")
+			icon.logo_url = entry.get("logo")
+			icon.insert(ignore_permissions=True)
 
-		icon = frappe.new_doc("Desktop Icon")
-		icon.label = label
-		icon.link_type = "External"
-		icon.icon_type = "App"
-		icon.app = "nexus_theme"
-		icon.link = entry.get("route")
-		icon.logo_url = entry.get("logo")
-		icon.insert(ignore_permissions=True, ignore_if_duplicate=True)
+		# Remove only the known legacy tile, after the replacement exists.
+		for old in frappe.get_all(
+			"Desktop Icon", filters={**filters, "label": "Nexus Theme"}, pluck="name"
+		):
+			if old != icon.name:
+				frappe.delete_doc("Desktop Icon", old, ignore_permissions=True)
 
 		from frappe.desk.doctype.desktop_icon.desktop_icon import clear_desktop_icons_cache
 
@@ -149,6 +154,7 @@ def ensure_desktop_icon() -> None:
 		# A missing tile costs the user an icon; raising here would abort
 		# the whole install or migrate.
 		frappe.log_error(title="nexus_theme: could not add desktop icon")
+		raise
 
 
 def after_install() -> None:
@@ -164,7 +170,7 @@ def after_migrate() -> None:
 	The navbar items are not re-added here: migrate has already synced them
 	from the `standard_navbar_items` hook by the time this runs.
 	"""
-	provision_theme_user_role()
+	ensure_theme_user_role()
 	ensure_desktop_icon()
 
 
