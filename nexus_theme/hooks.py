@@ -1,6 +1,6 @@
 app_name = "nexus_theme"
-app_title = "Nexus Theme"
-app_publisher = "Abbas Raza"
+app_title = "ALAZAB Identity"
+app_publisher = "Alazab Dev"
 app_description = "Theme Studio, Sound Studio and a Permission Inspector for the Frappe & ERPNext Desk — 17 bundled themes with a live colour editor and WCAG contrast checks, per-user sounds for save, submit and alerts, an optional themed sign-in page, and a plain-language view of who can do what."
 app_email = "abbasraza0444@gmail.com"
 app_license = "MIT"
@@ -23,8 +23,8 @@ app_logo_url = "/assets/nexus_theme/AzKit/master/navy/icon-192.png"
 add_to_apps_screen = [
 	{
 		"name": "nexus_theme",
-		"logo": "/assets/nexus_theme/images/logo.svg",
-		"title": "Nexus Theme",
+		"logo": "/assets/nexus_theme/AzKit/master/navy/icon-192.png",
+		"title": "ALAZAB Identity",
 		"route": "/app/nexus-theme",
 		"has_permission": "nexus_theme.api.check_app_permission",
 	}

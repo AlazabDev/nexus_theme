@@ -6,8 +6,8 @@ role must NOT be "All", which also covers Website (portal) users who have no
 business touching Desk personalization.
 
 The app therefore ships a dedicated "Theme User" role and grants it to every
-System (Desk) user: on install and on every migrate (`provision_theme_user_role`),
-and whenever a User is inserted or saved as a System User (`assign_theme_role`,
+System (Desk) user: on install (`provision_theme_user_role`),
+and whenever a User is created as, or promoted to, a System User (`assign_theme_role`,
 wired to both `after_insert` and `on_update`). Website users are never granted
 it.
 """
@@ -122,7 +122,14 @@ def ensure_desktop_icon() -> None:
 		if not screen:
 			return
 		entry = screen[0]
-		label = entry.get("title") or "Nexus Theme"
+		label = entry.get("title") or "ALAZAB Identity"
+		# Drop our app tile if it still carries an older title.
+		for old in frappe.get_all(
+			"Desktop Icon",
+			filters={"app": "nexus_theme", "icon_type": "App", "link_type": "External", "label": ["!=", label]},
+			pluck="name",
+		):
+			frappe.delete_doc("Desktop Icon", old, ignore_permissions=True, force=True)
 		if frappe.db.exists("Desktop Icon", label):
 			return
 
@@ -172,6 +179,9 @@ def assign_theme_role(doc, method=None) -> None:
 	in-memory, so the common case costs no query.
 	"""
 	if doc.user_type != "System User":
+		return
+	before = doc.get_doc_before_save()
+	if before and before.user_type == "System User":
 		return
 	if any(row.role == THEME_USER_ROLE for row in doc.get("roles", [])):
 		return
