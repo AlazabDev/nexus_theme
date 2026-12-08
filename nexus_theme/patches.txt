@@ -17,3 +17,4 @@ nexus_theme.patches.v2_1.set_home_page_defaults
 nexus_theme.patches.v2_1.sync_sidebar_skin
 nexus_theme.patches.v2_1.retune_cyberpunk_neon
 nexus_theme.patches.v2_1.retune_graphite_dark
+nexus_theme.patches.v3_0.add_alazab_themes

@@ -35,6 +35,7 @@ add_to_apps_screen = [
 
 # include js, css files in header of desk.html
 app_include_css = [
+	"az_fonts.bundle.css",
 	"theme_variables.bundle.css",
 	# Compact / Comfortable / Spacious. Keyed off html[data-density] and
 	# not off the theme: inert until density.js sets the attribute.
@@ -101,7 +102,7 @@ app_include_js = [
 # Login page and public website. The stylesheet is inert unless
 # website.update_website_context injects the theme's CSS variables, which it
 # only does when an admin ticks "Apply to Login & Website" in Theme Settings.
-web_include_css = ["web_theme.bundle.css"]
+web_include_css = ["az_fonts.bundle.css", "web_theme.bundle.css"]
 # Mirrors the injected theme's polarity onto <html data-theme> so website
 # CSS keyed off [data-theme="dark"] matches the site theme.
 web_include_js = ["web_theme.bundle.js"]

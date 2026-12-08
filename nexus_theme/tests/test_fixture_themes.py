@@ -32,7 +32,7 @@ FIXTURE = Path(__file__).resolve().parent.parent / "fixtures" / "theme_definitio
 # Fonts Frappe actually ships, plus stacks the OS is guaranteed to resolve.
 # Naming anything else (e.g. "JetBrains Mono") silently falls back to a
 # generic family, which is how themes end up not looking like their preview.
-BUNDLED_FIRST_CHOICES = {"InterVariable", "ui-monospace", "Georgia"}
+BUNDLED_FIRST_CHOICES = {"InterVariable", "ui-monospace", "Georgia", "IBM Plex Sans Arabic"}
 
 
 def load_themes():
