@@ -12,7 +12,7 @@ def execute():
 	"""
 	fixture_path = frappe.get_app_path("nexus_theme", "fixtures", "theme_definition.json")
 	if not os.path.exists(fixture_path):
-		return
+		frappe.throw(f"Theme fixture is missing: {fixture_path}")
 
 	# Read via Frappe's helper rather than a raw open() — the path is built
 	# entirely from app-relative constants, so there is no traversal surface.
@@ -26,5 +26,3 @@ def execute():
 			continue
 		doc = frappe.get_doc(theme)
 		doc.insert(ignore_permissions=True)
-
-	frappe.db.commit()

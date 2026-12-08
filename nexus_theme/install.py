@@ -1,4 +1,4 @@
-"""Provisioning for the "Theme User" role and public asset sync.
+"""Provisioning for the "Theme User" role. Assets are left to `bench build`.
 
 Theme Definition and the per-user preference DocTypes are personalized by
 every Desk user, so they each grant create/read/write to a role — but that
@@ -6,15 +6,11 @@ role must NOT be "All", which also covers Website (portal) users who have no
 business touching Desk personalization.
 
 The app therefore ships a dedicated "Theme User" role and grants it to every
-System (Desk) user: on install and on every migrate (`provision_theme_user_role`),
-and whenever a User is inserted or saved as a System User (`assign_theme_role`,
+System (Desk) user: on install (`provision_theme_user_role`),
+and whenever a User is created as, or promoted to, a System User (`assign_theme_role`,
 wired to both `after_insert` and `on_update`). Website users are never granted
 it.
 """
-
-import os
-import shutil
-from pathlib import Path
 
 import frappe
 
@@ -68,46 +64,6 @@ def provision_theme_user_role() -> None:
 	)
 	for name in sorted(system_users - holders):
 		_grant_theme_user(frappe.get_doc("User", name))
-
-
-def sync_public_assets() -> None:
-	"""Make sure `/assets/nexus_theme/...` is served.
-
-	`bench build` links `sites/assets/nexus_theme` to this app's public folder,
-	and a Frappe Cloud deploy does the same. `bench install-app` on its own
-	does not, so when the link is missing this creates exactly that link. A
-	real directory left behind by an older version is refreshed in place.
-	Any filesystem problem is ignored: a missing link only affects the look,
-	and must never stop an install or a migrate.
-	"""
-	source_dir = Path(__file__).resolve().parent / "public"
-	if not source_dir.exists():
-		return
-
-	sites_path = getattr(frappe.local, "sites_path", None)
-	assets_root = (
-		Path(sites_path).resolve() / "assets"
-		if sites_path
-		else Path(__file__).resolve().parents[3] / "sites" / "assets"
-	)
-	target_dir = assets_root / "nexus_theme"
-
-	try:
-		if target_dir.is_symlink() or target_dir.exists():
-			if target_dir.resolve() == source_dir.resolve():
-				return
-			if target_dir.is_dir() and not target_dir.is_symlink():
-				for path in source_dir.rglob("*"):
-					if path.is_file():
-						target_path = target_dir / path.relative_to(source_dir)
-						target_path.parent.mkdir(parents=True, exist_ok=True)
-						shutil.copy2(path, target_path)
-			return
-
-		assets_root.mkdir(parents=True, exist_ok=True)
-		os.symlink(source_dir, target_dir)
-	except OSError:
-		return
 
 
 def navbar_items() -> list[dict]:
@@ -166,7 +122,14 @@ def ensure_desktop_icon() -> None:
 		if not screen:
 			return
 		entry = screen[0]
-		label = entry.get("title") or "Nexus Theme"
+		label = entry.get("title") or "ALAZAB Identity"
+		# Drop our app tile if it still carries an older title.
+		for old in frappe.get_all(
+			"Desktop Icon",
+			filters={"app": "nexus_theme", "icon_type": "App", "link_type": "External", "label": ["!=", label]},
+			pluck="name",
+		):
+			frappe.delete_doc("Desktop Icon", old, ignore_permissions=True, force=True)
 		if frappe.db.exists("Desktop Icon", label):
 			return
 
@@ -191,7 +154,6 @@ def ensure_desktop_icon() -> None:
 def after_install() -> None:
 	"""Run once on `bench install-app`."""
 	provision_theme_user_role()
-	sync_public_assets()
 	ensure_navbar_items()
 	ensure_desktop_icon()
 
@@ -202,8 +164,8 @@ def after_migrate() -> None:
 	The navbar items are not re-added here: migrate has already synced them
 	from the `standard_navbar_items` hook by the time this runs.
 	"""
-	provision_theme_user_role()
-	sync_public_assets()
+	# No backfill here: a role an administrator removed must stay removed.
+	ensure_theme_user_role()
 	ensure_desktop_icon()
 
 
@@ -218,6 +180,9 @@ def assign_theme_role(doc, method=None) -> None:
 	in-memory, so the common case costs no query.
 	"""
 	if doc.user_type != "System User":
+		return
+	before = doc.get_doc_before_save()
+	if before and before.user_type == "System User":
 		return
 	if any(row.role == THEME_USER_ROLE for row in doc.get("roles", [])):
 		return
