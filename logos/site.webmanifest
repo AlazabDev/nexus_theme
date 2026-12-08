@@ -1,0 +1,19 @@
+{
+  "name": "Alazab",
+  "short_name": "Alazab",
+  "description": "Made with love by your friends at LearnTech Foundation. Icons generated locally. Contact LearnTech for website design.",
+  "icons": [
+    {
+      "src": "learntech-foundation-alazab-2026-12-08_05-58-14Z-app-icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "learntech-foundation-alazab-2026-12-08_05-58-14Z-app-icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
