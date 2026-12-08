@@ -5,7 +5,7 @@ app_description = "Theme Studio, Sound Studio and a Permission Inspector for the
 app_email = "abbasraza0444@gmail.com"
 app_license = "MIT"
 # Shown next to the app wherever Frappe lists installed apps.
-app_logo_url = "/assets/nexus_theme/images/logo.svg"
+app_logo_url = "/assets/nexus_theme/AzKit/master/navy/icon-192.png"
 
 # Apps
 # ------------------
@@ -407,3 +407,13 @@ fixtures = [
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
+
+# Alazab brand assets (see brand.py)
+# ----------------------------------
+# Values set in Website Settings or Navbar Settings still take priority.
+website_context = {
+	"favicon": "/assets/nexus_theme/AzKit/web/navy/favicon.ico",
+	"splash_image": "/assets/nexus_theme/AzKit/master/navy/icon-192.png",
+}
+
+jinja = {"methods": ["nexus_theme.brand.az_asset", "nexus_theme.brand.az_font_css"]}
