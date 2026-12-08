@@ -2,8 +2,7 @@
 
 Without this, uninstalling left the "Theme User" role on every user, the
 Navbar Items and the Desktop Icon that install.py registered (a tile that
-routes to a page that no longer exists). Shared bench assets
-are never touched: other sites may use them. Frappe drops the app's own
+routes to a page that no longer exists), and stale Desk entries. Bench owns shared assets. Frappe drops the app's own
 DocTypes and module-owned records; the rest is ours to remove.
 
 Runs `before_uninstall` so the DocTypes are still present while we read

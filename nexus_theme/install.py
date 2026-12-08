@@ -1,4 +1,4 @@
-"""Provisioning for the "Theme User" role. Assets are left to `bench build`.
+"""Provisioning for the "Theme User" role and Desk integration.
 
 Theme Definition and the per-user preference DocTypes are personalized by
 every Desk user, so they each grant create/read/write to a role — but that
@@ -164,8 +164,7 @@ def after_migrate() -> None:
 	The navbar items are not re-added here: migrate has already synced them
 	from the `standard_navbar_items` hook by the time this runs.
 	"""
-	# No backfill here: a role an administrator removed must stay removed.
-	ensure_theme_user_role()
+	provision_theme_user_role()
 	ensure_desktop_icon()
 
 

@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - version-16
+      - production-readiness
+  workflow_dispatch:
   pull_request:
     branches:
       - version-16
@@ -99,6 +101,14 @@ jobs:
           bench build
         env:
           CI: 'Yes'
+
+      - name: Repeat migrations and rebuild app assets
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site test_site migrate
+          bench --site test_site migrate
+          bench build --app nexus_theme
+          test -f sites/assets/nexus_theme/AzKit/master/navy/icon-192.png
 
       - name: Confirm the framework really is 16
         working-directory: /home/runner/frappe-bench
