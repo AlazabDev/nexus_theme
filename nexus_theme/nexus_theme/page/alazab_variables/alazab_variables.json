@@ -1,0 +1,14 @@
+{
+  "doctype": "Page",
+  "name": "alazab-variables",
+  "page_name": "alazab-variables",
+  "module": "Nexus Theme",
+  "title": "ALAZAB Variables",
+  "standard": "Yes",
+  "system_page": 0,
+  "roles": [
+    {
+      "role": "System Manager"
+    }
+  ]
+}
