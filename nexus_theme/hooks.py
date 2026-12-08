@@ -217,7 +217,7 @@ after_migrate = "nexus_theme.install.after_migrate"
 # Uninstallation
 # ------------
 
-# Remove the "Theme User" role and the synced asset tree on uninstall.
+# Remove site-owned Desk entries; Bench owns shared assets and roles are preserved.
 before_uninstall = "nexus_theme.uninstall.before_uninstall"
 # after_uninstall = "nexus_theme.uninstall.after_uninstall"
 

@@ -6,7 +6,7 @@
 
 **Make your workspace yours.** Colours, sounds, a themed sign-in screen and a clear view of who can do what, all inside your ERPNext / Frappe Desk. Pick one of 17 ready-made themes or build your own, choose the sounds the Desk plays, give the login page your own look, and let administrators see and change permissions in plain language.
 
-![ERPNext 16](https://img.shields.io/badge/ERPNext-16-blue) ![Frappe 16](https://img.shields.io/badge/Frappe-16-orange) ![License MIT](https://img.shields.io/badge/license-MIT-lightgrey) ![Version 2.1.2](https://img.shields.io/badge/version-2.1.2-green)
+![ERPNext 16](https://img.shields.io/badge/ERPNext-16-blue) ![Frappe 16](https://img.shields.io/badge/Frappe-16-orange) ![License MIT](https://img.shields.io/badge/license-MIT-lightgrey) ![Version 3.0.0](https://img.shields.io/badge/version-3.0.0-green)
 
 **One branch per framework version.** You are looking at
 [`version-16`](https://github.com/abbas0444/nexus_theme/tree/version-16), the build for
@@ -138,7 +138,7 @@ Run `bench version` first and read the **frappe** line.
 
 | Your bench | Branch to install | Install with |
 |---|---|---|
-| Frappe / ERPNext **16** | `version-16` | `bench get-app --branch version-16 https://github.com/abbas0444/nexus_theme.git` |
+| Frappe / ERPNext **16** | `version-16` | `bench get-app --branch version-16 https://github.com/AlazabDev/nexus_theme.git` |
 | Frappe / ERPNext **15** | `version-15` | `bench get-app --branch version-15 https://github.com/abbas0444/nexus_theme.git` |
 
 There are only these two branches, and `version-16` is the default, so leaving
@@ -151,7 +151,7 @@ the app will not work properly — switch branches and run
 
 ```bash
 cd /path/to/your/bench
-bench get-app --branch version-16 https://github.com/abbas0444/nexus_theme.git
+bench get-app --branch version-16 https://github.com/AlazabDev/nexus_theme.git
 bench --site yoursite.com install-app nexus_theme
 bench --site yoursite.com migrate
 bench restart          # or restart `bench start` in development
@@ -167,7 +167,7 @@ Installation does all of this for you:
 
 Updating later is the usual `bench update` or `git pull` followed by `bench --site yoursite.com migrate`. Your custom themes and sound choices survive updates.
 
-Uninstalling (`bench --site yoursite.com uninstall-app nexus_theme`) removes the role, the menu items, the tile and the app's own tables. It never touches Frappe's own permission records.
+Uninstalling (`bench --site yoursite.com uninstall-app nexus_theme`) removes the app's site-owned entries and tables. Shared Bench assets and existing Theme User roles/assignments are preserved; review role retirement separately. Permission Inspector edits remain in Frappe's permission records.
 
 ---
 
