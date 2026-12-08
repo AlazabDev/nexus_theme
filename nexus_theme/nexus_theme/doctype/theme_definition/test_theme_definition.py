@@ -12,7 +12,12 @@ OTHER_USER = "nxt-theme-other@example.com"
 
 
 def _theme_user(email: str):
-	"""A Desk user holding only Theme User."""
+	"""A Desk user with independent Desk access and Theme User permissions."""
+	role = "NXT Definition Test Desk"
+	if not frappe.db.exists("Role", role):
+		frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert(
+			ignore_permissions=True
+		)
 	if frappe.db.exists("User", email):
 		frappe.delete_doc("User", email, force=True, ignore_permissions=True)
 	return frappe.get_doc(
@@ -21,7 +26,7 @@ def _theme_user(email: str):
 			"email": email,
 			"first_name": "Theme Test",
 			"send_welcome_email": 0,
-			"roles": [{"role": "Theme User"}],
+			"roles": [{"role": role}, {"role": "Theme User"}],
 		}
 	).insert(ignore_permissions=True)
 
@@ -50,6 +55,8 @@ class TestThemeDefinition(FrappeTestCase):
 		for email in (THEME_USER, OTHER_USER):
 			if frappe.db.exists("User", email):
 				frappe.delete_doc("User", email, force=True, ignore_permissions=True)
+		if frappe.db.exists("Role", "NXT Definition Test Desk"):
+			frappe.delete_doc("Role", "NXT Definition Test Desk", ignore_permissions=True)
 
 	def _govern(self, allow_custom, allow_sharing, site_default):
 		doc = frappe.get_single("Theme Settings")
